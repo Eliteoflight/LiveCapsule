@@ -8,6 +8,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -17,16 +18,19 @@ jobs:
           java-version: 17
 
       - uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: true
+          log-accepted-android-sdk-licenses: false
 
-      - run: |
-          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Extract source
+        run: unzip -o LiveCapsule-source.zip -d source
 
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.11.1
 
-      - name: Extract source
-        run: unzip LiveCapsule-source.zip -d source
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
       - name: Build APK
         run: gradle -p source assembleDebug --no-daemon
